@@ -20,6 +20,9 @@ Widget de temporizador de estudio (pomodoro) en **Java Swing**, hecho con arquit
 |---|---|---|
 | ![](capturas_ejemplo/1_compacto.png) | ![](capturas_ejemplo/2_configuracion.png) | ![](capturas_ejemplo/4_notas_con_texto.png) |
 
+## Descarga rápida
+**[TempoZen_NetBeans.zip](TempoZen_NetBeans.zip)** contiene el proyecto completo listo para NetBeans: descárgalo, descomprímelo y ábrelo con *File → Open Project*.
+
 ## Cómo ejecutarlo
 1. Abrir NetBeans → **File → Open Project** → seleccionar esta carpeta.
 2. Ejecutar con **Run** (F6). Requiere Java 8 o superior; no usa librerías externas.
