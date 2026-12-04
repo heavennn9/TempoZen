@@ -277,18 +277,42 @@ public class ControladorTemporizador implements AccionesPrograma {
 
     // ---------------------------------------------------------- asistente
 
+    private long ultimoAtajo;
+
+    /** Ctrl + Alt + V: evita que una misma pulsación cuente dos veces (dentro del widget y global). */
+    private void atajoAsistente() {
+        long ahora = System.currentTimeMillis();
+        if (ahora - ultimoAtajo < 350) return;
+        ultimoAtajo = ahora;
+        agente.alternarEscucha();
+    }
+
     private void instalarAtajo() {
         // 1) dentro del widget (cuando tiene el foco)
         KeyStroke ks = KeyStroke.getKeyStroke(KeyEvent.VK_V, InputEvent.CTRL_DOWN_MASK | InputEvent.ALT_DOWN_MASK);
         vista.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(ks, "hablarAsistente");
         vista.getActionMap().put("hablarAsistente", new AbstractAction() {
-            @Override public void actionPerformed(java.awt.event.ActionEvent e) { agente.alternarEscucha(); }
+            @Override public void actionPerformed(java.awt.event.ActionEvent e) { atajoAsistente(); }
         });
-        // 2) en todo el sistema (si está la librería JNativeHook)
-        boolean global = new AtajoGlobal(agente::alternarEscucha).instalar();
-        vista.setAyudaAtajo(global
-            ? "Atajo global activo: funciona aunque estés en otra aplicación"
-            : "Funciona con el widget enfocado. Para usarlo desde cualquier aplicación agrega la librería JNativeHook (ver LEEME)");
+        // 2) en todo el sistema, aunque el widget esté en segundo plano o minimizado.
+        //    Se instala en otro hilo porque Windows tarda un par de segundos la primera vez.
+        Thread hilo = new Thread(() -> {
+            String ayuda;
+            if (new AtajoGlobal(this::atajoAsistente).instalar()) {
+                ayuda = "Atajo global activo: funciona aunque estés en otra aplicación";
+            } else {
+                AtajoWindows.Estado e = new AtajoWindows(this::atajoAsistente).instalar();
+                if (e == AtajoWindows.Estado.ACTIVO)
+                    ayuda = "Atajo global activo: funciona aunque estés en otra aplicación";
+                else if (e == AtajoWindows.Estado.OCUPADO)
+                    ayuda = "Otra aplicación ya usa Ctrl + Alt + V: el atajo funciona solo con el widget enfocado";
+                else
+                    ayuda = "El atajo funciona con el widget enfocado";
+            }
+            SwingUtilities.invokeLater(() -> vista.setAyudaAtajo(ayuda));
+        }, "instalar-atajo");
+        hilo.setDaemon(true);
+        hilo.start();
     }
 
     /** Muestra lo que hace el asistente (null = nada). Puede llamarse desde cualquier hilo. */

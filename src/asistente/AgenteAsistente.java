@@ -35,6 +35,8 @@ public class AgenteAsistente {
         this.informar = informar;
     }
 
+    private volatile boolean cancelada;
+
     public Estado getEstado() { return estado; }
 
     /** Lo llama el atajo Ctrl + Alt + V: empieza a escuchar, o termina de escuchar, o calla al asistente. */
@@ -44,6 +46,7 @@ public class AgenteAsistente {
                 iniciarEscucha();
                 break;
             case ESCUCHANDO:
+                cancelada = true;            // por si todavía suena el tono y no empezó a grabar
                 grabadora.detener();
                 break;
             case HABLANDO:
@@ -60,14 +63,26 @@ public class AgenteAsistente {
             return;
         }
         estado = Estado.ESCUCHANDO;
+        cancelada = false;
         informar("Escuchando… (Ctrl+Alt+V para terminar)");
-        grabadora.grabar(wav -> {
-            if (wav == null) {
+        Sonidos.escuchar();
+        // se empieza a grabar cuando termina el tono, para que el micrófono no lo capte como ruido
+        Thread espera = new Thread(() -> {
+            try { Thread.sleep(Sonidos.MS_ESCUCHAR); } catch (InterruptedException ignorada) { }
+            if (cancelada) {
                 avisar("No te escuché", 2500);
                 return;
             }
-            procesarAudio(wav);
-        });
+            grabadora.grabar(wav -> {
+                if (wav == null) {
+                    avisar("No te escuché", 2500);
+                    return;
+                }
+                procesarAudio(wav);
+            });
+        }, "tono-escuchar");
+        espera.setDaemon(true);
+        espera.start();
     }
 
     /** Audio -> texto -> acciones. Corre en un hilo aparte (no en la ventana). */
@@ -85,6 +100,7 @@ public class AgenteAsistente {
             avisar("No te entendí", 2500);
             return;
         }
+        Sonidos.recibido();                  // el modelo ya recibió lo que dijiste
         procesarTexto(texto);
     }
 
