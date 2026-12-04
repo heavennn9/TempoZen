@@ -1,0 +1,13 @@
+# Compilados de NetBeans / Ant
+build/
+dist/
+out/
+nbproject/private/
+*.class
+
+# Datos personales del programa (notas, preferencias y posible clave del asistente)
+datos/
+
+# Sistema
+.DS_Store
+Thumbs.db
