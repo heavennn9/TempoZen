@@ -26,7 +26,6 @@ Widget de temporizador de estudio (pomodoro) en **Java Swing**, hecho con arquit
 2. Ejecutar con **Run** (F6). Requiere Java 8 o superior; no usa librerías externas.
 
 Las notas y preferencias se guardan en la carpeta `datos/` (no se sube al repositorio).
-Las instrucciones completas, incluido el asistente de voz, están en [LEEME.txt](LEEME.txt).
 
 ## Estructura
 ```
