@@ -2,8 +2,6 @@
 
 Widget de temporizador de estudio (pomodoro) en **Java Swing**, hecho con arquitectura **MVC** para el Proyecto de Programación Orientada a Objetos 2026 (Universidad Central, Línea C: Universidad para todos).
 
-**Integrantes:** Vicente Millaqueo, David Fuentes
-
 ![Logo](logo_tempozen.png)
 
 ## Qué hace
